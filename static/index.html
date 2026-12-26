@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DAIS</title>
+<style>
+@font-face{font-family:"Syne";font-weight:700;font-display:swap;src:url(/fonts/syne-latin-700-normal.woff2)}@font-face{font-family:"Space Grotesk";font-weight:400;font-display:swap;src:url(/fonts/space-grotesk-latin-400-normal.woff2)}@font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(/fonts/space-grotesk-latin-600-normal.woff2)}@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-latin-600-normal.woff2)}@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2)}
+:root{--bg:#F4F3EF;--c1:#ECEBE6;--ink:#111;--mute:#464744;--line:#111;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111;--c1:#1B1B1A;--ink:#F4F3EF;--mute:#C7C6C3;--line:#D6D5D0;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111;--c1:#1B1B1A;--ink:#F4F3EF;--mute:#C7C6C3;--line:#D6D5D0;color-scheme:dark}
+*{box-sizing:border-box;border-radius:0}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:grid;grid-template-columns:268px 1fr;background:var(--bg);color:var(--ink);font:15px/1.55 "Space Grotesk","Segoe UI",sans-serif}
+h1,h2{font-family:Syne,"Segoe UI",sans-serif}h1{font-size:28px;margin:0 0 4px}h2{margin:0 0 12px;font-size:22px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);padding:8px 12px;min-height:44px}
+button,label,.tag,.day{font-family:"Barlow Condensed","Segoe UI",sans-serif;text-transform:uppercase;font-weight:600}button{cursor:pointer}button:hover{background:var(--c1)}
+:focus-visible{outline:2px solid #00C2FF;outline-offset:2px}.primary,.primary:hover{background:var(--ink);color:var(--bg)}select,.mono{font:13px "IBM Plex Mono",Consolas,monospace}
+aside{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);font:700 22px Syne,sans-serif}.brand img{width:44px;height:44px}
+aside>button,#search{margin:12px 16px 0}#chats{flex:1;overflow:auto;margin-top:12px;border-top:1px solid var(--line);padding:0 8px}.day{color:var(--mute);padding:12px 8px 4px}
+.row{display:flex}.row button{border-color:transparent;text-align:left;text-transform:none;font:inherit;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.row button+button{flex:none;width:40px;text-align:center}button[aria-current]{background:var(--c1);border-color:var(--line)}
+aside .foot{display:grid;grid-template-columns:1fr;border-top:1px solid var(--line);padding:12px 16px;gap:8px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}header{display:flex;gap:16px;align-items:center;min-height:61px;padding:0 16px;border-bottom:1px solid var(--line)}header b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chat{flex:1;display:flex;flex-direction:column;min-height:0}#log{flex:1;overflow:auto;padding:20px}.hero{text-align:center;padding:0 16px 16px}.hero p,small{color:var(--mute);margin:0}
+#ask{width:min(720px,100% - 32px);margin:0 auto 4px;border:1px solid var(--line);background:var(--c1)}textarea{display:block;width:100%;resize:none;border:0;border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px}.bar select{max-width:200px}.bar .primary{margin-left:auto}
+#where{width:min(720px,100% - 32px);margin:0 auto 12px;min-height:23px}#chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#chat.empty{justify-content:center;overflow:auto}#chat.empty #log{display:none}#chat:not(.empty) :is(.hero,#chips){display:none}
+.msg{max-width:720px;margin:0 auto 20px;white-space:pre-wrap;overflow-wrap:anywhere}.you{width:fit-content;margin-right:max(0px,calc(50% - 360px));background:var(--c1);border:1px solid var(--line);padding:10px 14px}
+.tag{display:inline-block;padding:2px 8px;border:1px solid #111;color:#111;background:#ECEBE6;margin-bottom:8px}.local .tag{background:#00C2FF}.cloud .tag{background:#FF4A1C}
+#prefs{flex:1;overflow:auto;scroll-behavior:smooth}#prefs nav{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:16px;padding:12px 24px;background:var(--bg);border-bottom:1px solid var(--line)}nav a{color:inherit}
+.card{max-width:720px;margin:24px auto;border:1px solid var(--line);padding:20px;scroll-margin-top:64px}.card input[type=password],.card select{display:block;width:100%;margin:4px 0 12px}input[type=checkbox]{min-height:0;vertical-align:middle}
+.stopped{display:block;padding:20vh 24px;text-align:center}
+@media(max-width:700px){body{grid-template-columns:1fr;grid-template-rows:40vh 1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.md{white-space:normal}.md>:first-child{margin-top:0}.md :is(h1,h2,h3,h4){font-size:18px;margin:20px 0 8px}.md pre{overflow-x:auto;background:var(--c1);border:1px solid var(--line);padding:12px}.md code{font:13px "IBM Plex Mono",Consolas,monospace}.md table{display:block;overflow-x:auto;border-collapse:collapse}.md :is(th,td){border:1px solid var(--line);padding:6px 10px;text-align:left}.md a{color:inherit;overflow-wrap:anywhere}
+</style>
+<aside><div class="brand"><img src="/logo.png" alt="">DAIS</div><button class="primary" id="new">+ New chat</button><input id="search" type="search" placeholder="Search chats" aria-label="Search chats"><div id="chats"></div><div class="foot"><button id="gear">Settings</button></div></aside>
+<main><header><b id="title">New chat</b><small id="status" role="status"></small></header>
+<div id="chat" class="empty"><div id="log" aria-live="polite"></div><div class="hero"><h1>What are we working on today?</h1><p>Every message shows where it went and why.</p></div>
+<form id="ask"><textarea id="text" rows="3" placeholder="Ask anything" aria-label="Message"></textarea><div class="bar"><select id="local" aria-label="Local model"></select><select id="cloud" aria-label="Cloud model"></select><label><input type="checkbox" id="only"> Local only</label><button class="primary">Send</button></div></form>
+<small id="where"></small><div id="chips"><button>Explain binary trees</button><button>Design a rate limiter</button><button>Draft a leave message</button></div></div>
+<div id="prefs" hidden><nav><a href="#models">Models</a><a href="#cloud-page">Cloud</a><a href="#privacy">Privacy</a><a href="#routing">Routing</a><a href="#dashboard">Dashboard</a><a href="#settings">General</a></nav><section class="card" id="models"><h2>Models</h2><p>The local model is picked under the message box. To add one, run this in a terminal, then reopen DAIS:</p><p class="mono">ollama pull qwen2.5:1.5b</p><h2>Who does what</h2><p><b>On this PC:</b> summarizing, translating, classifying, extracting, rewriting and short questions.</p><p><b>Cloud:</b> coding, proofs and step by step reasoning, design and analysis, and long inputs.</p><p><b>Not supported yet:</b> images, audio, video and 3D. DAIS is text only.</p><p>Private messages always stay on this PC.</p></section><section class="card" id="cloud-page"><h2>Cloud</h2><label for="provider">Provider</label><select id="provider"><option>gemini</option><option>openai</option><option>groq</option><option>openrouter</option></select>
+<label for="key">API key</label><input id="key" type="password" autocomplete="off"><button class="primary" id="save">Save key</button>
+<p>On Gemini's free tier, Google may use what is sent to improve its products, and people may review it.</p></section><section class="card" id="privacy"><h2>Privacy</h2><p>Rules check each message first. Before anything goes to the cloud, your local model must also clear it. Keys, passwords, contacts, ID numbers, health, money and confidential content are meant to stay here.</p><p>The filter can miss things. Turn on Local only for anything sensitive.</p></section><section class="card" id="routing"><h2>Routing</h2><label><input type="checkbox" id="auto" checked> Use the router's own threshold</label><label for="threshold">Cloud threshold: <span id="tv">0.50</span></label><input type="range" id="threshold" min="0" max="1" step="0.05" value="0.5" disabled><p>Higher keeps more messages on this PC.</p></section><section class="card" id="dashboard"><h2>Dashboard</h2><p>This session</p><p class="mono" id="stats">No replies yet.</p></section><section class="card" id="settings"><h2>General</h2><p>Chats are saved on this PC as plain text in %APPDATA%\DAIS.</p><label for="theme">Theme</label><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></section></div></main>
+<script src="/vendor/marked.min.js"></script><script src="/vendor/purify.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), counts=()=>{const c={local:0,cloud:0};for(const chat of S.chats)for(const m of chat.messages)if(m.route)c[m.route]++;$("stats").textContent="Local: "+c.local+" | Cloud: "+c.cloud};
+let S={chats:[],models:{}},chat=null,busy=false,queue=Promise.resolve();
+const say=t=>$("status").textContent=t;
+async function api(url,body,method="POST"){const r=await fetch(url,body&&{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(typeof d.detail=="string"?d.detail:"Request failed");return d}
+const save=()=>queue=queue.then(()=>api("/state",S,"PUT")).catch(()=>say("Could not save."));
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+function fill(sel,list,want){sel.replaceChildren(...list.map(m=>new Option(m)));if(list.includes(want))sel.value=want}
+const key=()=>"cloud:"+$("provider").value;
+async function loadCloud(){fill($("cloud"),[]);const p=$("provider").value;try{const d=await api("/models/cloud?provider="+p);if(p!=$("provider").value)return;fill($("cloud"),d.models.filter(m=>!(S.dead?.[p]||[]).includes(m)),S.models[key()]);if($("cloud").value)S.models[key()]=$("cloud").value;say("")}catch(e){say("Add an API key in Settings to use the cloud.")}}
+function show(page){const p=page=="prefs";$("prefs").hidden=!p;$("chat").hidden=p;p?$("gear").setAttribute("aria-current","page"):$("gear").removeAttribute("aria-current");$("title").textContent=p?"Settings":chat?chat.title:"New chat";if(p)counts()}
+const where=()=>$("where").textContent=!$("text").value.trim()?"":$("only").checked?"Will stay on this computer":"Route is decided when you send";
+DOMPurify.addHook("afterSanitizeAttributes",n=>{if(n.tagName=="A"){n.target="_blank";n.rel="noopener noreferrer"}});
+const md=(e,t)=>e.innerHTML=DOMPurify.sanitize(marked.parse(t,{breaks:true}),{FORBID_TAGS:["img","style","form","input","button","video","audio","source","picture","svg"],FORBID_ATTR:["style","id","class"]});
+function bubble(m){if(m.role=="user"){const d=el("div","msg you",m.content);$("log").append(d);return d}
+const box=el("div","msg bot "+(m.route||"")),tag=el("span","tag",m.label),out=el("div","md");md(out,m.content);box.append(tag,out);$("log").append(box);return{box,tag,out}}
+function open(c){if(busy)return;chat=c;$("chat").classList.toggle("empty",!c);$("log").replaceChildren();if(c)c.messages.forEach(bubble);$("log").scrollTop=$("log").scrollHeight;list();show("chat")}
+const day=c=>{if(!c.at)return"Earlier";const d=Math.round((new Date().setHours(0,0,0,0)-new Date(c.at).setHours(0,0,0,0))/864e5);return d<1?"Today":d==1?"Yesterday":"Earlier"};
+function list(){const q=$("search").value.toLowerCase();let last;$("chats").replaceChildren();for(const c of S.chats){if(!c.title.toLowerCase().includes(q))continue;if(day(c)!=last)$("chats").append(el("div","day",last=day(c)));const row=el("div","row"),a=el("button","",c.title),x=el("button","","\u00d7");if(c===chat)a.setAttribute("aria-current","page");a.onclick=()=>open(c);x.setAttribute("aria-label","Delete "+c.title);
+x.onclick=()=>{if(busy||x.textContent!="?"){x.textContent="?";return}S.chats.splice(S.chats.indexOf(c),1);save();c===chat?open(null):list()};x.onblur=()=>x.textContent="\u00d7";row.append(a,x);$("chats").append(row)}}
+function theme(t){t=="system"?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=t;$("theme").value=t}
+$("ask").onsubmit=async e=>{e.preventDefault();const message=$("text").value.trim();if(!message||busy)return;
+if(!$("local").value){say("No local model. Start Ollama, pull a model, then reopen DAIS.");return}
+if(!chat){chat={title:message.slice(0,40),messages:[],at:Date.now()};S.chats.unshift(chat);list();$("title").textContent=chat.title}
+$("chat").classList.remove("empty");$("where").textContent="";
+busy=true;$("text").value="";const history=chat.messages.map(({role,content,private:p})=>({role,content,private:!!p}));bubble({role:"user",content:message});const view=bubble({role:"assistant",content:"",label:"Routing..."});
+const reply={role:"assistant",content:"",private:true};
+try{const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,history,local_model:$("local").value,cloud_provider:$("provider").value,cloud_model:$("cloud").value||null,local_only:$("only").checked,threshold:$("auto").checked?null:+$("threshold").value})});
+if(!r.ok)throw Error("Could not send. Check that Ollama is running.");
+const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf="";
+for(;;){const{value,done}=await reader.read();if(done)break;const lines=(buf+value).split("\n");buf=lines.pop();
+for(const l of lines){const ev=JSON.parse(l);
+if(ev.type=="meta"){reply.private=ev.private;reply.route=ev.route;reply.label=(ev.route=="local"?"Local: ":"Cloud: ")+ev.reason;view.box.className="msg bot "+ev.route;view.tag.textContent=reply.label}
+else if(ev.type=="token"){const log=$("log"),stick=log.scrollHeight-log.scrollTop-log.clientHeight<60;reply.content+=ev.text;md(view.out,reply.content);if(stick)log.scrollTop=log.scrollHeight}
+else if(ev.type=="error"){if(ev.route=="cloud"&&ev.error.includes("404")&&$("cloud").value){const p=$("provider").value;S.dead={...S.dead,[p]:[...(S.dead?.[p]||[]),$("cloud").value]};$("cloud").selectedOptions[0].remove();S.models[key()]=$("cloud").value}const why=ev.route+" model failed: "+ev.error;say(why);if(!reply.content)view.out.textContent=why+(ev.error.includes("429")?". Your quota or rate limit is used up.":ev.error.includes("40")?". Check the API key and pick another cloud model.":"")}}}
+}catch(err){view.out.textContent=err.message}
+if(reply.content)chat.messages.push({role:"user",content:message,private:reply.private},reply);save();busy=false};
+$("text").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("ask").requestSubmit()}};
+$("gear").onclick=()=>show("prefs");$("new").onclick=()=>{open(null);$("text").focus()};
+$("search").oninput=list;$("text").oninput=where;
+for(const b of $("chips").children)b.onclick=()=>{$("text").value=b.textContent;where();$("text").focus()};
+$("save").onclick=async()=>{try{await api("/settings/key",{cloud_provider:$("provider").value,key:$("key").value.trim()});$("key").value="";delete S.dead?.[$("provider").value];await loadCloud();save()}catch(e){say(e.message)}};
+$("provider").onchange=()=>{S.provider=$("provider").value;loadCloud().then(save)};
+$("cloud").onchange=()=>{S.models[key()]=$("cloud").value;save()};
+$("local").onchange=()=>{S.local=$("local").value;save()};
+$("only").onchange=()=>{where();S.only=$("only").checked;save()};
+$("theme").onchange=()=>{S.theme=$("theme").value;theme(S.theme);save()};
+$("auto").onchange=()=>$("threshold").disabled=$("auto").checked;$("threshold").oninput=()=>$("tv").textContent=(+$("threshold").value).toFixed(2);
+show("chat");
+(async()=>{busy=true;try{Object.assign(S,await api("/state"))}catch(e){}theme(S.theme||"system");$("only").checked=!!S.only;if(S.provider)$("provider").value=S.provider;list();
+try{fill($("local"),(await api("/models/local")).models.filter(m=>!/embed|minilm/.test(m)),S.local)}catch(e){say("Ollama is not running. Start it, then reopen DAIS.")}busy=false;await loadCloud()})();
+</script></html>
