@@ -1,0 +1,11 @@
+fastapi~=0.115.13
+uvicorn
+httpx
+openai~=1.88.0
+pydantic~=2.11.7
+keyring
+pywebview>=5
+scikit-learn==1.6.1
+numpy==2.4.6
+joblib==1.6.0
+# only for `train_router.py arena`: pip install datasets
