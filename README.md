@@ -166,7 +166,7 @@ TF-IDF was chosen because it performed comparably to DistilBERT at far lower cos
 1. Download `DAIS-Setup.exe` from [Releases](https://github.com/JatinDevVytla/Dual-AI-System/releases) and run it. The installer is unsigned, so Windows may show a warning.
 2. Pull the models:
    ```
-   ollama pull qwen3.5:2b
+   ollama pull <Local Model>
    ollama pull all-minilm
    ```
 3. Open DAIS, go to **Settings > Cloud**, choose a provider and save your key.
@@ -176,7 +176,7 @@ TF-IDF was chosen because it performed comparably to DistilBERT at far lower cos
 git clone https://github.com/JatinDevVytla/Dual-AI-System.git
 cd Dual-AI-System
 pip install -r requirements.txt
-ollama pull qwen3.5:2b
+ollama pull <Local Model>
 python desktop.py
 ```
 
@@ -195,7 +195,7 @@ python training/train_router.py train --data data/arena.jsonl --features tfidf
 To train on your own model pair, label public or made-up prompts first:
 
 ```
-python training/train_router.py label --prompts prompts.txt --local-model qwen3.5:2b --cloud-model gemini-3.1-flash-lite --rpm 5
+python training/train_router.py label --prompts prompts.txt --local-model <Local Model Name> --cloud-model <Cloud Model Name> --rpm 5
 python training/train_router.py agreement
 python training/train_router.py train --data data/arena.jsonl data/own.jsonl --features tfidf
 ```
